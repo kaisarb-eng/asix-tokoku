@@ -1,0 +1,25 @@
+{
+  "name": "Asix Toko Roti — Katalog & POS UMKM",
+  "short_name": "Asix Roti",
+  "description": "Aplikasi Katalog Online, Order WhatsApp & POS Kasir UMKM White-Label by Asix Studio.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF7ED",
+  "theme_color": "#F97316",
+  "icons": [
+    {
+      "src": "/logo-asix.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo-asix.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
