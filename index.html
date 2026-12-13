@@ -105,6 +105,7 @@
       transition: width 0.25s ease;
     }
     body.sidebar-collapsed #desktopSidebar { width: 78px; }
+    body.sidebar-collapsed #sbHeader { flex-direction: column; padding: 0.75rem 0.5rem; gap: 0.5rem; }
     body.sidebar-collapsed .sb-label { display: none; }
     body.sidebar-collapsed .sb-brand-text { display: none; }
     body.sidebar-collapsed .sb-item { justify-content: center; padding-left: 0; padding-right: 0; }
@@ -180,10 +181,10 @@
   <!-- ==================== 1. LAYAR ONBOARDING ASIX STUDIO ==================== -->
   <section id="onboardingScreen" class="hidden min-h-screen flex items-center justify-center p-4">
     <div class="glass w-full max-w-lg rounded-3xl p-6 md:p-8 text-center relative overflow-hidden">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold mb-5 shadow-sm"
+      <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full text-xs font-extrabold mb-5 shadow-sm"
            style="background: linear-gradient(135deg, #F97316, #EA580C); color: #FFF;">
         <span class="material-symbols-rounded text-base">verified</span>
-        <span>Asix Studio • Hybrid White-Label Store</span>
+        <span>Asix Studio</span>
       </div>
 
       <div class="w-24 h-24 mx-auto mb-4 rounded-2xl bg-white p-2 shadow-lg border border-orange-100 flex items-center justify-center">
@@ -192,13 +193,15 @@
         <span class="material-symbols-rounded text-5xl text-orange-500 hidden">bakery_dining</span>
       </div>
 
-      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight mb-2">Asix Toko Roti</h1>
-      <p class="text-sm md:text-base leading-relaxed mb-6 opacity-85">
-        Selamat datang di <strong>Asix Studio</strong>, kamu tempel link dari Asix Studio, untuk menggunakan dan atur tokomu sendiri.
-      </p>
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight mb-3">asix toko online mandiri</h1>
+
+      <div class="mb-6 px-4 py-3.5 rounded-2xl bg-amber-100/90 dark:bg-amber-900/40 border border-amber-300/80 dark:border-amber-700/60 text-xs md:text-sm font-semibold leading-relaxed text-slate-900 dark:text-amber-100 shadow-sm">
+        Selamat datang di <strong>Asix Studio</strong><br />
+        Buat dan atur toko kamu sendiri<br />
+        tempel link dari team asix, ke bawah ini
+      </div>
 
       <form id="onboardingForm" class="space-y-3 text-left">
-        <label class="block text-xs font-bold uppercase tracking-wider opacity-75">Link Backend Apps Script (/exec)</label>
         <input id="inputApiUrl" type="url" required placeholder="https://script.google.com/macros/s/....../exec"
                class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white/90 dark:bg-slate-800/90 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
         <button id="btnConnectApi" type="submit"
@@ -210,9 +213,9 @@
 
       <p id="onboardingError" class="hidden mt-3 text-xs font-semibold text-red-600 bg-red-50 dark:bg-red-900/30 p-2.5 rounded-xl"></p>
 
-      <div class="mt-6 pt-4 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center gap-2 text-xs opacity-70">
-        <span class="material-symbols-rounded text-base text-orange-500">bolt</span>
-        <span>Powered by Asix Studio • Tanpa Biaya Langganan Bulanan</span>
+      <div class="mt-6 px-4 py-2.5 rounded-2xl bg-amber-50/90 dark:bg-slate-800/70 border border-amber-200/70 dark:border-slate-700 text-xs leading-relaxed">
+        <div class="font-bold opacity-85">Powered by Asix Studio</div>
+        <div class="opacity-75 mt-0.5">Ingin punya toko online sendiri? hub team asix <strong>0851-1314-8357</strong></div>
       </div>
     </div>
   </section>
@@ -222,7 +225,7 @@
 
     <!-- COLLAPSIBLE SIDEBAR (LAPTOP / DESKTOP >= 768px) -->
     <aside id="desktopSidebar" class="hidden md:flex flex-col glass sticky top-0 h-screen shrink-0 z-30 border-r">
-      <div class="p-4 flex items-center justify-between gap-2 border-b border-slate-200/50 dark:border-slate-700/50">
+      <div id="sbHeader" class="p-4 flex items-center justify-between gap-2 border-b border-slate-200/50 dark:border-slate-700/50">
         <div class="flex items-center gap-3 min-w-0">
           <img id="sbLogo" src="/logo-asix.png" alt="Logo" class="w-10 h-10 rounded-xl object-cover bg-white shadow-sm shrink-0" />
           <div class="sb-brand-text min-w-0">
@@ -231,7 +234,7 @@
           </div>
         </div>
         <button onclick="toggleSidebar()" title="Kecilkan / Lebarkan Sidebar"
-                class="p-1.5 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition">
+                class="p-1.5 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition shrink-0">
           <span class="material-symbols-rounded text-xl">dock_to_left</span>
         </button>
       </div>
@@ -243,11 +246,6 @@
                 class="sb-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition">
           <span class="material-symbols-rounded text-xl" id="sbAuthIcon">lock</span>
           <span class="sb-label" id="sbAuthText">Login Kasir / Owner</span>
-        </button>
-        <button onclick="openChangeApiModal()"
-                class="sb-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium opacity-75 hover:opacity-100 hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition">
-          <span class="material-symbols-rounded text-lg">link</span>
-          <span class="sb-label">Ganti Link Backend</span>
         </button>
       </div>
     </aside>
@@ -389,14 +387,31 @@
                 </button>
               </div>
             </div>
+
+            <!-- Peta & Navigasi Lokasi Toko -->
+            <div id="infoMapBox" class="hidden surface p-4 rounded-2xl space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold opacity-70 flex items-center gap-1">
+                  <span class="material-symbols-rounded text-base text-accent">location_on</span>
+                  <span>Peta Lokasi Toko</span>
+                </div>
+                <a id="infoMapLink" href="#" target="_blank" rel="noopener"
+                   class="px-3 py-1.5 rounded-xl btn-accent text-xs font-bold inline-flex items-center gap-1">
+                  <span class="material-symbols-rounded text-sm">directions</span>
+                  <span>Buka Rute Google Maps</span>
+                </a>
+              </div>
+              <iframe id="infoMapFrame" class="w-full h-48 rounded-xl border-0 bg-slate-100" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+
             <div id="infoQrisBox" class="hidden surface p-4 rounded-2xl text-center">
               <div class="text-xs font-bold opacity-70 mb-2">QRIS Pembayaran Toko (Klik untuk perbesar)</div>
               <img id="infoQrisImg" src="" onclick="openLightbox(this.src, 'QRIS Toko')"
                    class="w-44 h-44 mx-auto object-contain rounded-xl cursor-zoom-in border" />
             </div>
-            <div class="pt-2 flex justify-between items-center text-xs opacity-70">
-              <span>Powered by Asix Studio</span>
-              <button onclick="openChangeApiModal()" class="underline font-semibold">Ganti Link Backend (/exec)</button>
+
+            <div class="pt-2 text-center text-xs opacity-40 font-medium">
+              Powered by Asix Studio - 0851 1314 8357
             </div>
           </div>
         </section>
@@ -632,15 +647,15 @@
             <div class="flex flex-wrap items-end gap-2">
               <div>
                 <label class="text-[11px] font-bold opacity-70 block">Dari Tanggal</label>
-                <input id="repStart" type="date" class="surface px-3 py-2 rounded-xl text-xs font-bold" />
+                <input id="repStart" type="date" onchange="clearReportRangeBtn()" class="surface px-3 py-2 rounded-xl text-xs font-bold" />
               </div>
               <div>
                 <label class="text-[11px] font-bold opacity-70 block">Sampai Tanggal</label>
-                <input id="repEnd" type="date" class="surface px-3 py-2 rounded-xl text-xs font-bold" />
+                <input id="repEnd" type="date" onchange="clearReportRangeBtn()" class="surface px-3 py-2 rounded-xl text-xs font-bold" />
               </div>
-              <button onclick="loadSalesReport()" class="btn-accent px-4 py-2 rounded-xl text-xs font-bold">Tampilkan</button>
-              <button onclick="setReportRange('today')" class="surface px-3 py-2 rounded-xl text-xs font-bold">Hari Ini</button>
-              <button onclick="setReportRange('month')" class="surface px-3 py-2 rounded-xl text-xs font-bold">Bulan Ini</button>
+              <button type="button" onclick="clearReportRangeBtn(); loadSalesReport();" class="btn-accent px-4 py-2 rounded-xl text-xs font-bold">Tampilkan</button>
+              <button type="button" id="btnRepToday" onclick="setReportRange('today')" class="surface px-3 py-2 rounded-xl text-xs font-bold cursor-pointer transition">Hari Ini</button>
+              <button type="button" id="btnRepMonth" onclick="setReportRange('month')" class="surface px-3 py-2 rounded-xl text-xs font-bold cursor-pointer transition">Bulan Ini</button>
             </div>
             <div class="flex gap-2">
               <button onclick="exportReportCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1">
@@ -702,10 +717,16 @@
           <div class="glass rounded-3xl p-5 md:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-lg font-extrabold">Pengaturan Identitas Toko (White-Label)</h2>
-              <button onclick="copyShareStoreLink()" class="px-3.5 py-2 rounded-xl bg-accent-soft text-accent text-xs font-bold flex items-center gap-1">
-                <span class="material-symbols-rounded text-base">share</span>
-                <span>Salin Link Toko Klien</span>
-              </button>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="openChangeApiModal()" class="surface px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                  <span class="material-symbols-rounded text-base">link</span>
+                  <span>Ganti Link Backend (/exec)</span>
+                </button>
+                <button type="button" onclick="copyShareStoreLink()" class="px-3.5 py-2 rounded-xl bg-accent-soft text-accent text-xs font-bold flex items-center gap-1">
+                  <span class="material-symbols-rounded text-base">share</span>
+                  <span>Salin Link Toko Klien</span>
+                </button>
+              </div>
             </div>
 
             <form id="settingsForm" onsubmit="submitSettings(event)" class="space-y-4">
@@ -729,6 +750,10 @@
                 <div class="sm:col-span-2">
                   <label class="text-xs font-bold opacity-75">Alamat Toko</label>
                   <input id="setAlamat" type="text" class="surface w-full px-3.5 py-2.5 rounded-xl text-sm mt-1" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="text-xs font-bold opacity-75">Titik Koordinat Google Maps (Latitude, Longitude)</label>
+                  <input id="setKoordinat" type="text" placeholder="-7.453729847937806, 112.68237887371436" class="surface w-full px-3.5 py-2.5 rounded-xl text-sm mt-1 font-mono" />
                 </div>
                 <div class="sm:col-span-2">
                   <label class="text-xs font-bold opacity-75">Running Text / Pengumuman (Kosongkan untuk sembunyi)</label>
@@ -837,7 +862,17 @@
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
         <div id="cartItemsList" class="space-y-2.5"></div>
 
-        <form id="checkoutForm" onsubmit="submitCustomerOrder(event)" class="space-y-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
+        <!-- Ringkasan Harga di Bawah Daftar Item (Slide 2) -->
+        <div class="surface p-3.5 rounded-2xl space-y-1.5 text-sm">
+          <div class="flex justify-between text-xs opacity-75"><span>Subtotal</span><span id="coSubtotal">Rp 0</span></div>
+          <div class="flex justify-between text-xs opacity-75"><span>Ongkir</span><span id="coOngkirText">Rp 0</span></div>
+          <div class="flex justify-between items-center font-extrabold text-base pt-1.5 border-t border-slate-200/60 dark:border-slate-700/60">
+            <span class="px-2.5 py-0.5 rounded-lg bg-accent-soft text-accent text-xs font-extrabold">Total Estimasi</span>
+            <span id="coTotal" class="text-accent">Rp 0</span>
+          </div>
+        </div>
+
+        <form id="checkoutForm" onsubmit="submitCustomerOrder(event)" class="space-y-3 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
           <div class="grid sm:grid-cols-2 gap-2.5">
             <div>
               <label class="text-xs font-bold opacity-75">Nama Lengkap *</label>
@@ -899,15 +934,6 @@
             <img id="prevBukti" src="" class="hidden w-24 h-24 object-cover rounded-xl border mt-1" />
           </div>
 
-          <!-- Ringkasan Harga -->
-          <div class="surface p-3.5 rounded-2xl space-y-1 text-sm">
-            <div class="flex justify-between text-xs opacity-75"><span>Subtotal</span><span id="coSubtotal">Rp 0</span></div>
-            <div class="flex justify-between text-xs opacity-75"><span>Ongkir</span><span id="coOngkirText">Rp 0</span></div>
-            <div class="flex justify-between font-extrabold text-base pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
-              <span>Total Estimasi</span><span id="coTotal" class="text-accent">Rp 0</span>
-            </div>
-          </div>
-
           <button id="btnCheckoutSubmit" type="submit"
                   class="btn-accent w-full py-3.5 rounded-2xl font-extrabold text-sm shadow-lg flex items-center justify-center gap-2">
             <span class="material-symbols-rounded">send</span>
@@ -915,6 +941,34 @@
           </button>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT ONGKIR & DISKON PESANAN (Slide 4) -->
+  <div id="editFeesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full bg-accent-soft text-accent text-xs font-extrabold" id="efBadge">A-001</span>
+          <h3 class="font-extrabold text-base">Atur Ongkir & Diskon</h3>
+        </div>
+        <button onclick="closeModal('editFeesModal')" class="p-1 rounded-lg"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <form onsubmit="submitEditFees(event)" class="space-y-3">
+        <input id="efOrderId" type="hidden" />
+        <div>
+          <label class="text-xs font-bold opacity-75">Nominal Ongkir (Rp)</label>
+          <input id="efOngkir" type="number" min="0" required class="surface w-full px-3.5 py-2.5 rounded-xl text-sm font-bold mt-1" />
+        </div>
+        <div>
+          <label class="text-xs font-bold opacity-75">Nominal Diskon (Rp)</label>
+          <input id="efDiskon" type="number" min="0" required class="surface w-full px-3.5 py-2.5 rounded-xl text-sm font-bold mt-1" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('editFeesModal')" class="surface flex-1 py-2.5 rounded-xl text-xs font-bold">Batal</button>
+          <button id="btnSaveFees" type="submit" class="btn-accent flex-1 py-2.5 rounded-xl text-xs font-extrabold">Simpan</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -975,7 +1029,12 @@
         </div>
         <div>
           <label class="text-xs font-bold opacity-75">PIN (4–6 digit)</label>
-          <input id="loginPin" type="password" inputmode="numeric" required placeholder="••••••" class="surface w-full px-3.5 py-2.5 rounded-xl text-sm mt-1" />
+          <div class="relative mt-1">
+            <input id="loginPin" type="password" inputmode="numeric" required placeholder="••••••" class="surface w-full pl-3.5 pr-10 py-2.5 rounded-xl text-sm" />
+            <button type="button" onclick="togglePinVisibility('loginPin', 'loginPinEye')" class="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 p-1">
+              <span id="loginPinEye" class="material-symbols-rounded text-xl">visibility</span>
+            </button>
+          </div>
         </div>
         <button id="btnLoginSubmit" type="submit" class="btn-accent w-full py-3 rounded-2xl font-extrabold text-sm">Masuk</button>
       </form>
@@ -1078,7 +1137,12 @@
         </div>
         <div>
           <label class="text-xs font-bold opacity-75">PIN (4–6 Digit Angka)</label>
-          <input id="umPin" type="text" inputmode="numeric" pattern="\d{4,6}" required class="surface w-full px-3 py-2 rounded-xl text-sm mt-1" />
+          <div class="relative mt-1">
+            <input id="umPin" type="password" inputmode="numeric" pattern="\d{4,6}" required class="surface w-full pl-3 pr-10 py-2 rounded-xl text-sm" />
+            <button type="button" onclick="togglePinVisibility('umPin', 'umPinEye')" class="absolute right-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 p-1">
+              <span id="umPinEye" class="material-symbols-rounded text-xl">visibility</span>
+            </button>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -1331,6 +1395,19 @@
       document.getElementById("infoJam").textContent = CONFIG.jam_buka || "-";
       document.getElementById("infoBank").textContent = CONFIG.bank_info || "-";
 
+      // Peta & Navigasi Google Maps di Info Toko
+      const coord = (CONFIG.koordinat_toko || "").trim();
+      const alamat = (CONFIG.alamat_toko || "").trim();
+      const mapBox = document.getElementById("infoMapBox");
+      if (coord || (alamat && alamat !== "-")) {
+        const query = encodeURIComponent(coord || alamat);
+        document.getElementById("infoMapLink").href = `https://www.google.com/maps/dir/?api=1&destination=${query}`;
+        document.getElementById("infoMapFrame").src = `https://maps.google.com/maps?q=${query}&z=16&output=embed`;
+        mapBox.classList.remove("hidden");
+      } else {
+        mapBox.classList.add("hidden");
+      }
+
       if (CONFIG.qris_url) {
         document.getElementById("infoQrisBox").classList.remove("hidden");
         document.getElementById("infoQrisImg").src = CONFIG.qris_url;
@@ -1445,6 +1522,19 @@
       localStorage.setItem(LS_SB, collapsed ? "1" : "0");
     }
 
+    function togglePinVisibility(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const ic = document.getElementById(iconId);
+      if (!inp || !ic) return;
+      if (inp.type === "password") {
+        inp.type = "text";
+        ic.textContent = "visibility_off";
+      } else {
+        inp.type = "password";
+        ic.textContent = "visibility";
+      }
+    }
+
     /* ==================== NAVIGASI DINAMIS ==================== */
     function getNavItems() {
       const items = [
@@ -1484,7 +1574,6 @@
           </button>`;
       }).join("");
 
-      // Bottom Nav HP: tampilkan menu paling relevan (scrollable horizontal bila > 5 item Owner)
       const mb = document.getElementById("mobileBottomNav");
       mb.innerHTML = items.map((it) => {
         const active = CURRENT_VIEW === it.id;
@@ -1905,7 +1994,10 @@
         }
       } else {
         document.getElementById("loginUser").value = "";
-        document.getElementById("loginPin").value = "";
+        const lp = document.getElementById("loginPin");
+        lp.value = "";
+        lp.type = "password";
+        document.getElementById("loginPinEye").textContent = "visibility";
         document.getElementById("loginModal").classList.remove("hidden");
       }
     }
@@ -2186,11 +2278,25 @@
                     <div class="flex justify-between"><span>${esc(it.nama)} x${it.qty}</span><span class="font-bold">${rp(it.subtotal)}</span></div>
                     ${it.catatan ? `<div class="text-[10px] text-amber-700 dark:text-amber-400">Catatan: ${esc(it.catatan)}</div>` : ""}
                   </div>`).join("")}
-                <div class="pt-1.5 border-t border-slate-300/50 dark:border-slate-700/50 flex justify-between font-extrabold">
-                  <span>Total (${esc(o.metode_bayar)} • <span class="${o.status_bayar === "Lunas" ? "text-emerald-600" : "text-amber-600"}">${esc(o.status_bayar)}</span>)</span>
-                  <span class="text-accent">${rp(o.total)}</span>
+
+                <div class="pt-2 mt-1.5 border-t border-slate-300/50 dark:border-slate-700/50 space-y-1">
+                  <div class="flex justify-between items-center px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-700 font-bold">
+                    <span>Sub Total</span>
+                    <span>${rp(o.subtotal)}</span>
+                  </div>
+                  <div class="flex justify-between px-2 py-0.5 text-[11px] opacity-80">
+                    <span>Ongkir</span>
+                    <span>${rp(o.ongkir)}</span>
+                  </div>
+                  <div class="flex justify-between px-2 py-0.5 text-[11px] opacity-80">
+                    <span>Diskon Rp</span>
+                    <span>-${rp(o.diskon)}</span>
+                  </div>
+                  <div class="flex justify-between items-center px-2 py-1.5 rounded-lg bg-accent-soft border border-accent/30 font-extrabold">
+                    <span>Total Bayar (${esc(o.metode_bayar)} • <span class="${o.status_bayar === "Lunas" ? "text-emerald-600" : "text-amber-600"}">${esc(o.status_bayar)}</span>)</span>
+                    <span class="text-accent text-sm">${rp(o.total)}</span>
+                  </div>
                 </div>
-                ${(o.diskon > 0 || o.ongkir > 0) ? `<div class="text-[10px] opacity-70">Diskon: ${rp(o.diskon)} • Ongkir: ${rp(o.ongkir)}</div>` : ""}
               </div>
 
               ${o.bukti_bayar_url ? `
@@ -2205,7 +2311,7 @@
                 ? `<button onclick="quickUpdateOrder('${escAttr(o.order_id)}', {status_bayar:'Lunas'})" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Verifikasi Lunas</button>` : ""}
               ${nextStatus && o.status_order !== "Dibatalkan"
                 ? `<button onclick="quickUpdateOrder('${escAttr(o.order_id)}', {status_order:'${nextStatus}'})" class="btn-accent px-2.5 py-1.5 rounded-xl text-[11px] font-bold">→ ${nextStatus}</button>` : ""}
-              <button onclick="editOrderFees('${escAttr(o.order_id)}', ${o.ongkir}, ${o.diskon})" class="surface px-2.5 py-1.5 rounded-xl text-[11px] font-bold">Edit Ongkir/Diskon</button>
+              <button onclick="editOrderFees('${escAttr(o.order_id)}', '${escAttr(o.no_antrean)}', ${o.ongkir}, ${o.diskon})" class="surface px-2.5 py-1.5 rounded-xl text-[11px] font-bold">Edit Ongkir/Diskon</button>
               <button onclick='openReceiptModal(${JSON.stringify(o).replace(/'/g, "&#39;")})' class="surface px-2.5 py-1.5 rounded-xl text-[11px] font-bold">Struk / WA</button>
               ${o.status_order !== "Selesai" && o.status_order !== "Dibatalkan"
                 ? `<button onclick="if(confirm('Batalkan pesanan ini?')) quickUpdateOrder('${escAttr(o.order_id)}', {status_order:'Dibatalkan'})" class="px-2.5 py-1.5 rounded-xl bg-red-100 text-red-700 text-[11px] font-bold">Batal</button>` : ""}
@@ -2224,15 +2330,27 @@
       }
     }
 
-    async function editOrderFees(orderId, curOngkir, curDiskon) {
-      const ongkirStr = prompt("Masukkan nominal Ongkir (Rp):", String(curOngkir || 0));
-      if (ongkirStr === null) return;
-      const diskonStr = prompt("Masukkan nominal Diskon (Rp):", String(curDiskon || 0));
-      if (diskonStr === null) return;
-      await quickUpdateOrder(orderId, {
-        ongkir: Math.max(0, Number(ongkirStr) || 0),
-        diskon: Math.max(0, Number(diskonStr) || 0)
-      });
+    function editOrderFees(orderId, antrean, curOngkir, curDiskon) {
+      document.getElementById("efOrderId").value = orderId;
+      document.getElementById("efBadge").textContent = antrean || orderId;
+      document.getElementById("efOngkir").value = curOngkir || 0;
+      document.getElementById("efDiskon").value = curDiskon || 0;
+      document.getElementById("editFeesModal").classList.remove("hidden");
+    }
+
+    async function submitEditFees(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSaveFees");
+      btn.disabled = true;
+      try {
+        await quickUpdateOrder(document.getElementById("efOrderId").value, {
+          ongkir: Math.max(0, Number(document.getElementById("efOngkir").value) || 0),
+          diskon: Math.max(0, Number(document.getElementById("efDiskon").value) || 0)
+        });
+        closeModal("editFeesModal");
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     /* ==================== STRUK THERMAL & WA ==================== */
@@ -2506,7 +2624,10 @@
       document.getElementById("umId").value = u ? u.user_id : "";
       document.getElementById("umNama").value = u ? u.nama : "";
       document.getElementById("umUsername").value = u ? u.username : "";
-      document.getElementById("umPin").value = u ? u.pin : "";
+      const up = document.getElementById("umPin");
+      up.value = u ? u.pin : "";
+      up.type = "password";
+      document.getElementById("umPinEye").textContent = "visibility";
       document.getElementById("umRole").value = u ? u.role : "Kasir";
       document.getElementById("umAktif").value = u ? (u.aktif ? "TRUE" : "FALSE") : "TRUE";
       document.getElementById("userModal").classList.remove("hidden");
@@ -2547,16 +2668,25 @@
     }
 
     /* ==================== OWNER: LAPORAN & EKSPOR ==================== */
+    function clearReportRangeBtn() {
+      document.getElementById("btnRepToday").className = "surface px-3 py-2 rounded-xl text-xs font-bold cursor-pointer transition";
+      document.getElementById("btnRepMonth").className = "surface px-3 py-2 rounded-xl text-xs font-bold cursor-pointer transition";
+    }
+
     function setReportRange(mode) {
       const today = todayIso();
       document.getElementById("repEnd").value = today;
       document.getElementById("repStart").value = mode === "today" ? today : today.slice(0, 8) + "01";
-      loadSalesReport();
+      clearReportRangeBtn();
+      const activeBtn = document.getElementById(mode === "today" ? "btnRepToday" : "btnRepMonth");
+      if (activeBtn) activeBtn.className = "btn-accent px-3 py-2 rounded-xl text-xs font-bold cursor-pointer transition shadow";
+      loadSalesReport(true);
     }
 
-    async function loadSalesReport() {
+    async function loadSalesReport(showFeedback = false) {
       const startDate = document.getElementById("repStart").value;
       const endDate = document.getElementById("repEnd").value;
+      if (showFeedback) toast("Memuat laporan penjualan...");
       try {
         const res = await apiCall("getSalesReport", { startDate, endDate });
         LAST_REPORT = res;
@@ -2668,6 +2798,7 @@
       document.getElementById("setWa").value = CONFIG.wa_admin || "";
       document.getElementById("setJam").value = CONFIG.jam_buka || "";
       document.getElementById("setAlamat").value = CONFIG.alamat_toko || "";
+      document.getElementById("setKoordinat").value = CONFIG.koordinat_toko || "";
       document.getElementById("setPengumuman").value = CONFIG.pengumuman || "";
       document.getElementById("setBank").value = CONFIG.bank_info || "";
       document.getElementById("setOngkir").value = CONFIG.ongkir_flat || 0;
@@ -2701,6 +2832,7 @@
           wa_admin: document.getElementById("setWa").value.trim(),
           jam_buka: document.getElementById("setJam").value.trim(),
           alamat_toko: document.getElementById("setAlamat").value.trim(),
+          koordinat_toko: document.getElementById("setKoordinat").value.trim(),
           pengumuman: document.getElementById("setPengumuman").value.trim(),
           bank_info: document.getElementById("setBank").value.trim(),
           ongkir_flat: Number(document.getElementById("setOngkir").value || 0),
