@@ -1,9 +1,8 @@
 {
-  "name": "Asix Toko Roti — Katalog & POS UMKM",
-  "short_name": "Asix Roti",
-  "description": "Aplikasi Katalog Online, Order WhatsApp & POS Kasir UMKM White-Label by Asix Studio.",
+  "name": "Asix Toko Sendiri",
+  "short_name": "Toko Sendiri",
+  "description": "Aplikasi Katalog Online & POS Kasir UMKM Mandiri oleh Asix Studio",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#FFF7ED",
