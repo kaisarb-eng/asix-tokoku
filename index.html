@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Asix Toko Roti — Katalog & POS UMKM</title>
+  <title>Asix Toko Sendiri — Katalog & POS UMKM</title>
   <meta name="theme-color" content="#F97316" id="metaThemeColor" />
   <link id="appFavicon" rel="icon" type="image/png" href="/logo-asix.png" />
   <link id="appAppleIcon" rel="apple-touch-icon" href="/logo-asix.png" />
@@ -15,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 
   <style>
     :root {
@@ -152,10 +153,10 @@
 
     .material-symbols-rounded { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
 
-    /* Print Styles: Thermal Receipt (58mm/80mm) & A4 PDF Sales Report */
-    #printReceiptArea, #printReportArea { display: none; }
+    /* Print Styles: Thermal Receipt (58mm/80mm), A4 PDF Sales Report, & Poster QR */
+    #printReceiptArea, #printReportArea, #printPosterArea { display: none; }
     @media print {
-      body > *:not(#printReceiptArea):not(#printReportArea) { display: none !important; }
+      body > *:not(#printReceiptArea):not(#printReportArea):not(#printPosterArea) { display: none !important; }
       body { background: #FFFFFF !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
       body.printing-receipt #printReceiptArea {
         display: block !important;
@@ -172,6 +173,16 @@
         padding: 12mm;
         font-family: 'Plus Jakarta Sans', sans-serif;
         color: #000 !important;
+      }
+      body.printing-poster #printPosterArea {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 95vh;
+        padding: 12mm;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #0F172A !important;
       }
     }
   </style>
@@ -190,7 +201,7 @@
       <div class="w-24 h-24 mx-auto mb-4 rounded-2xl bg-white p-2 shadow-lg border border-orange-100 flex items-center justify-center">
         <img src="/logo-asix.png" alt="Asix Studio" class="w-full h-full object-contain"
              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-        <span class="material-symbols-rounded text-5xl text-orange-500 hidden">bakery_dining</span>
+        <span class="material-symbols-rounded text-5xl text-orange-500 hidden">storefront</span>
       </div>
 
       <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight mb-3">asix toko online mandiri</h1>
@@ -202,8 +213,14 @@
       </div>
 
       <form id="onboardingForm" class="space-y-3 text-left">
-        <input id="inputApiUrl" type="url" required placeholder="https://script.google.com/macros/s/....../exec"
-               class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white/90 dark:bg-slate-800/90 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        <div>
+          <input id="inputApiUrl" type="text" required autocomplete="off" spellcheck="false"
+                 placeholder="Tempel Kode ID (AKfycb...) atau link /exec"
+                 class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white/90 dark:bg-slate-800/90 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <p class="text-[11px] opacity-70 mt-1.5 px-1">
+            Bisa tempel <strong>Kode ID Deployment (AKfycb...)</strong> saja atau link lengkap <strong>/exec</strong> — sistem melengkapi otomatis.
+          </p>
+        </div>
         <button id="btnConnectApi" type="submit"
                 class="btn-accent w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg flex items-center justify-center gap-2">
           <span class="material-symbols-rounded text-lg">rocket_launch</span>
@@ -229,7 +246,7 @@
         <div class="flex items-center gap-3 min-w-0">
           <img id="sbLogo" src="/logo-asix.png" alt="Logo" class="w-10 h-10 rounded-xl object-cover bg-white shadow-sm shrink-0" />
           <div class="sb-brand-text min-w-0">
-            <div id="sbAppName" class="font-extrabold text-sm truncate">Asix Toko Roti</div>
+            <div id="sbAppName" class="font-extrabold text-sm truncate">Asix Toko Sendiri</div>
             <div id="sbRoleBadge" class="text-[11px] font-semibold opacity-70 truncate">Mode Pelanggan</div>
           </div>
         </div>
@@ -257,8 +274,8 @@
         <div class="flex items-center gap-2.5 min-w-0">
           <img id="hdrLogo" src="/logo-asix.png" alt="Logo" class="md:hidden w-9 h-9 rounded-xl object-cover bg-white shadow-sm shrink-0" />
           <div class="min-w-0">
-            <h1 id="hdrAppName" class="font-extrabold text-base md:text-lg leading-tight truncate">Asix Toko Roti</h1>
-            <p id="hdrTagline" class="text-[11px] opacity-75 truncate">Fresh Baked & Jajanan Rumahan</p>
+            <h1 id="hdrAppName" class="font-extrabold text-base md:text-lg leading-tight truncate">Asix Toko Sendiri</h1>
+            <p id="hdrTagline" class="text-[11px] opacity-75 truncate">Produk Segar & Pilihan Terbaik</p>
           </div>
         </div>
 
@@ -268,6 +285,12 @@
                   class="px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition shadow-sm bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" id="dotStoreStatus"></span>
             <span id="txtStoreStatus">Buka</span>
+          </button>
+
+          <!-- Ikon Kunci Khusus Owner (Kode Aktivasi & Koneksi Perangkat) -->
+          <button id="btnOwnerKeyHdr" onclick="openOwnerKeyModal()" title="Kunci Aktivasi Toko (Khusus Owner)"
+                  class="hidden p-2 rounded-xl bg-amber-100/90 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:opacity-85 transition">
+            <span class="material-symbols-rounded text-xl">key</span>
           </button>
 
           <!-- Toggle Sound POS (hanya muncul saat login Kasir/Owner) -->
@@ -318,7 +341,7 @@
           <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div class="relative flex-1">
               <span class="material-symbols-rounded absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50">search</span>
-              <input id="catalogSearch" type="search" placeholder="Cari roti, kue kering, jajanan, minuman..."
+              <input id="catalogSearch" type="search" placeholder="Cari produk, varian, atau kategori..."
                      oninput="renderCatalogGrid()"
                      class="surface w-full pl-11 pr-4 py-3 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
             </div>
@@ -359,7 +382,7 @@
             <div class="flex items-center gap-4">
               <img id="infoLogo" src="/logo-asix.png" class="w-16 h-16 rounded-2xl object-cover bg-white shadow" />
               <div>
-                <h2 id="infoName" class="text-xl font-extrabold">Asix Toko Roti</h2>
+                <h2 id="infoName" class="text-xl font-extrabold">Asix Toko Sendiri</h2>
                 <p id="infoTagline" class="text-xs opacity-75"></p>
               </div>
             </div>
@@ -408,6 +431,34 @@
               <div class="text-xs font-bold opacity-70 mb-2">QRIS Pembayaran Toko (Klik untuk perbesar)</div>
               <img id="infoQrisImg" src="" onclick="openLightbox(this.src, 'QRIS Toko')"
                    class="w-44 h-44 mx-auto object-contain rounded-xl cursor-zoom-in border" />
+            </div>
+
+            <!-- QR Code Link Toko & Fitur Cetak / Download Poster QR -->
+            <div class="surface p-4 rounded-2xl text-center space-y-3">
+              <div class="text-xs font-bold opacity-75 flex items-center justify-center gap-1.5">
+                <span class="material-symbols-rounded text-base text-accent">qr_code_2</span>
+                <span>QR Code Katalog Toko (Scan untuk Pesan)</span>
+              </div>
+              <img id="infoStoreQrImg" src="" alt="QR Code Toko"
+                   onclick="openLightbox(this.src, 'QR Code Toko ' + (CONFIG.app_name || 'Asix Toko Sendiri'))"
+                   class="w-44 h-44 mx-auto object-contain rounded-2xl bg-white p-2 border shadow-sm cursor-zoom-in" />
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <button type="button" onclick="copyShareStoreLink()"
+                        class="surface px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                  <span class="material-symbols-rounded text-base text-accent">link</span>
+                  <span>Salin Link</span>
+                </button>
+                <button type="button" onclick="downloadStoreQrPoster()"
+                        class="px-3 py-2 rounded-xl bg-accent-soft text-accent text-xs font-bold flex items-center gap-1">
+                  <span class="material-symbols-rounded text-base">download</span>
+                  <span>Download Poster QR</span>
+                </button>
+                <button type="button" onclick="printStoreQrPoster()"
+                        class="btn-accent px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                  <span class="material-symbols-rounded text-base">print</span>
+                  <span>Cetak Poster</span>
+                </button>
+              </div>
             </div>
 
             <div class="pt-2 text-center text-xs opacity-40 font-medium">
@@ -717,15 +768,42 @@
           <div class="glass rounded-3xl p-5 md:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-lg font-extrabold">Pengaturan Identitas Toko (White-Label)</h2>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="openChangeApiModal()" class="surface px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
-                  <span class="material-symbols-rounded text-base">link</span>
-                  <span>Ganti Link Backend (/exec)</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openOwnerKeyModal()" title="Kunci Aktivasi & Koneksi Perangkat (Khusus Owner)"
+                        class="p-2.5 rounded-xl bg-amber-100/90 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:opacity-85 transition flex items-center gap-1 text-xs font-bold">
+                  <span class="material-symbols-rounded text-lg">key</span>
+                  <span class="hidden sm:inline">Kunci Aktivasi</span>
                 </button>
                 <button type="button" onclick="copyShareStoreLink()" class="px-3.5 py-2 rounded-xl bg-accent-soft text-accent text-xs font-bold flex items-center gap-1">
                   <span class="material-symbols-rounded text-base">share</span>
-                  <span>Salin Link Toko Klien</span>
+                  <span>Salin Link Toko</span>
                 </button>
+              </div>
+            </div>
+
+            <!-- Kartu QR Code Link Toko di Pengaturan Owner -->
+            <div class="surface p-4 rounded-2xl flex flex-col sm:flex-row items-center gap-4">
+              <img id="settingsStoreQrImg" src="" alt="QR Code Toko"
+                   onclick="openLightbox(this.src, 'QR Code Toko ' + (CONFIG.app_name || 'Asix Toko Sendiri'))"
+                   class="w-32 h-32 rounded-2xl bg-white p-1.5 border shadow-sm object-contain shrink-0 cursor-zoom-in" />
+              <div class="flex-1 text-center sm:text-left space-y-2 min-w-0">
+                <div class="font-extrabold text-sm flex items-center justify-center sm:justify-start gap-1.5">
+                  <span class="material-symbols-rounded text-lg text-accent">qr_code_2</span>
+                  <span>QR Code & Poster Link Toko</span>
+                </div>
+                <p class="text-xs opacity-75">Cetak atau unduh poster QR ini untuk ditaruh di meja kasir, etalase, kemasan, atau dibagikan ke pelanggan agar langsung membuka katalog tokomu.</p>
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
+                  <button type="button" onclick="downloadStoreQrPoster()"
+                          class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent text-xs font-bold flex items-center gap-1">
+                    <span class="material-symbols-rounded text-base">download</span>
+                    <span>Download Poster QR</span>
+                  </button>
+                  <button type="button" onclick="printStoreQrPoster()"
+                          class="btn-accent px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+                    <span class="material-symbols-rounded text-base">print</span>
+                    <span>Cetak Poster</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -790,7 +868,7 @@
                   </div>
                   <div class="flex gap-1.5">
                     <button type="button" onclick="pickAccent('#F97316')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#F97316" title="Orange Asix"></button>
-                    <button type="button" onclick="pickAccent('#B45309')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#B45309" title="Cokelat Roti"></button>
+                    <button type="button" onclick="pickAccent('#B45309')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#B45309" title="Cokelat Kopi"></button>
                     <button type="button" onclick="pickAccent('#E11D48')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#E11D48" title="Berry"></button>
                     <button type="button" onclick="pickAccent('#059669')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#059669" title="Matcha"></button>
                     <button type="button" onclick="pickAccent('#2563EB')" class="w-7 h-7 rounded-full border-2 border-white shadow" style="background:#2563EB" title="Royal Blue"></button>
@@ -848,6 +926,57 @@
 
   <!-- ==================== MODALS ==================== -->
 
+  <!-- MODAL KUNCI AKTIVASI TOKO (KHUSUS OWNER) -->
+  <div id="ownerKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass w-full max-w-md rounded-3xl p-5 md:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base flex items-center gap-2">
+          <span class="material-symbols-rounded text-amber-500">key</span>
+          <span>Kunci Aktivasi Toko (Owner)</span>
+        </h3>
+        <button onclick="closeModal('ownerKeyModal')" class="p-1 rounded-lg"><span class="material-symbols-rounded">close</span></button>
+      </div>
+
+      <p class="text-xs opacity-80 leading-relaxed">
+        Gunakan <strong>Kode Aktivasi</strong> atau <strong>Link Toko</strong> di bawah ini untuk menghubungkan HP Kasir, HP keluarga, atau perangkat baru ke toko ini.
+      </p>
+
+      <div class="surface p-3.5 rounded-2xl space-y-2">
+        <div class="text-[11px] font-bold opacity-70">Kode Aktivasi (ID Deployment)</div>
+        <div class="flex items-center gap-2">
+          <input id="okScriptId" type="text" readonly class="surface flex-1 px-3 py-2 rounded-xl text-xs font-mono font-bold select-all" />
+          <button type="button" onclick="copyScriptId()" class="btn-accent px-3 py-2 rounded-xl text-xs font-bold shrink-0">Salin ID</button>
+        </div>
+      </div>
+
+      <div class="surface p-3.5 rounded-2xl space-y-2">
+        <div class="text-[11px] font-bold opacity-70">Link Toko Siap Pakai (?api=...)</div>
+        <div class="flex items-center gap-2">
+          <input id="okStoreLink" type="text" readonly class="surface flex-1 px-3 py-2 rounded-xl text-xs font-mono select-all" />
+          <button type="button" onclick="copyShareStoreLink()" class="px-3 py-2 rounded-xl bg-accent-soft text-accent text-xs font-bold shrink-0">Salin Link</button>
+        </div>
+      </div>
+
+      <details class="surface rounded-2xl p-3.5 border border-red-200/70 dark:border-red-900/50">
+        <summary class="text-xs font-bold text-red-600 dark:text-red-400 cursor-pointer flex items-center gap-1.5 select-none">
+          <span class="material-symbols-rounded text-base">shield_lock</span>
+          <span>Opsi Lanjutan: Putuskan / Ganti Backend</span>
+        </summary>
+        <div class="mt-3 space-y-2.5 pt-2.5 border-t border-slate-200/60 dark:border-slate-700/60">
+          <p class="text-[11px] opacity-80 leading-relaxed">
+            Tindakan ini akan memutus koneksi perangkat ini dari toko saat ini dan mengembalikan ke layar awal onboarding. Ketik <strong>GANTI</strong> untuk konfirmasi.
+          </p>
+          <input id="okResetConfirm" type="text" autocomplete="off" placeholder="Ketik GANTI"
+                 class="surface w-full px-3 py-2 rounded-xl text-xs font-bold uppercase" />
+          <button type="button" onclick="executeOwnerBackendReset()"
+                  class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold">
+            Putuskan & Ganti Backend
+          </button>
+        </div>
+      </details>
+    </div>
+  </div>
+
   <!-- MODAL KERANJANG & CHECKOUT PELANGGAN -->
   <div id="cartModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="glass w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
@@ -862,7 +991,7 @@
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
         <div id="cartItemsList" class="space-y-2.5"></div>
 
-        <!-- Ringkasan Harga di Bawah Daftar Item (Slide 2) -->
+        <!-- Ringkasan Harga di Bawah Daftar Item -->
         <div class="surface p-3.5 rounded-2xl space-y-1.5 text-sm">
           <div class="flex justify-between text-xs opacity-75"><span>Subtotal</span><span id="coSubtotal">Rp 0</span></div>
           <div class="flex justify-between text-xs opacity-75"><span>Ongkir</span><span id="coOngkirText">Rp 0</span></div>
@@ -944,7 +1073,7 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT ONGKIR & DISKON PESANAN (Slide 4) -->
+  <!-- MODAL EDIT ONGKIR & DISKON PESANAN -->
   <div id="editFeesModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass w-full max-w-sm rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -995,7 +1124,7 @@
     </div>
   </div>
 
-  <!-- POP-UP PENGINGAT LAMPIRKAN BUKTI BAYAR SAAT KLIK WA (4A) -->
+  <!-- POP-UP PENGINGAT LAMPIRKAN BUKTI BAYAR SAAT KLIK WA -->
   <div id="waProofPopup" class="hidden fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass w-full max-w-sm rounded-3xl p-5 text-center space-y-3">
       <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
@@ -1053,7 +1182,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="text-xs font-bold opacity-75">Kode SKU (Kosong = Auto)</label>
-            <input id="pmSku" type="text" placeholder="ATR-026" class="surface w-full px-3 py-2 rounded-xl text-sm mt-1" />
+            <input id="pmSku" type="text" placeholder="ATS-026" class="surface w-full px-3 py-2 rounded-xl text-sm mt-1" />
           </div>
           <div>
             <label class="text-xs font-bold opacity-75">Kategori *</label>
@@ -1067,7 +1196,7 @@
         </div>
         <div>
           <label class="text-xs font-bold opacity-75">Varian / Kemasan</label>
-          <input id="pmVarian" type="text" placeholder="Contoh: Toples 250g / Box isi 6 pcs" class="surface w-full px-3 py-2 rounded-xl text-sm mt-1" />
+          <input id="pmVarian" type="text" placeholder="Contoh: Toples 250g / Box isi 6 pcs / Cup 350ml" class="surface w-full px-3 py-2 rounded-xl text-sm mt-1" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1195,9 +1324,10 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-2xl"></div>
 
-  <!-- AREA PRINT THERMAL & PDF LAPORAN -->
+  <!-- AREA PRINT THERMAL, PDF LAPORAN & POSTER QR -->
   <div id="printReceiptArea"></div>
   <div id="printReportArea"></div>
+  <div id="printPosterArea"></div>
 
   <script>
     /* ==================== STATE GLOBAL ==================== */
@@ -1220,6 +1350,7 @@
     let ACTIVE_RECEIPT = null;
     let LAST_CUSTOMER_ORDER = null;
     let PENDING_WA_URL = "";
+    let STORE_QR_DATAURL = "";
     let CURRENT_VIEW = "katalog";
     let SELECTED_CAT = "Semua";
     let POS_CAT = "Semua";
@@ -1232,6 +1363,43 @@
     // Buffer upload gambar terkompresi
     const UPLOAD_BUF = { logo: "", qris: "", product: "", bukti: "" };
 
+    /* ==================== HELPER AUTO-PREFIX SCRIPT ID ==================== */
+    function normalizeScriptUrl(raw) {
+      let val = String(raw || "").trim();
+      if (!val) return "";
+
+      // Jika user menempel link toko (?api=...), ekstrak parameter api-nya
+      try {
+        if (val.includes("?api=") || val.includes("&api=")) {
+          const u = new URL(val);
+          const p = u.searchParams.get("api");
+          if (p) val = p.trim();
+        }
+      } catch {}
+
+      // Jika sudah URL /macros/s/<ID>/exec atau mengandung /macros/s/<ID>
+      const mUrl = val.match(/script\.google\.com\/macros\/s\/([a-zA-Z0-9_-]+)/i);
+      if (mUrl && mUrl[1]) {
+        return `https://script.google.com/macros/s/${mUrl[1]}/exec`;
+      }
+
+      // Jika hanya Kode ID Deployment (contoh: AKfycb...)
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(val)) {
+        return `https://script.google.com/macros/s/${val}/exec`;
+      }
+
+      return "";
+    }
+
+    function extractScriptId(url) {
+      const m = String(url || "").match(/script\.google\.com\/macros\/s\/([a-zA-Z0-9_-]+)/i);
+      return m && m[1] ? m[1] : String(url || "");
+    }
+
+    function getStoreShareLink() {
+      return `${window.location.origin}${window.location.pathname}?api=${encodeURIComponent(API_URL)}`;
+    }
+
     /* ==================== INIT & PWA ==================== */
     window.addEventListener("DOMContentLoaded", () => {
       if ("serviceWorker" in navigator) {
@@ -1242,14 +1410,17 @@
         document.body.classList.add("sidebar-collapsed");
       }
 
-      // Cek parameter ?api=URL_GAS untuk link khusus klien
+      // Cek parameter ?api=URL_GAS atau ?api=AKfycb... untuk link khusus klien
       const params = new URLSearchParams(window.location.search);
       const apiParam = params.get("api");
-      if (apiParam && apiParam.startsWith("https://script.google.com/")) {
-        localStorage.setItem(LS_API, apiParam.trim());
+      if (apiParam) {
+        const normalizedParam = normalizeScriptUrl(apiParam);
+        if (normalizedParam) {
+          localStorage.setItem(LS_API, normalizedParam);
+        }
       }
 
-      API_URL = (localStorage.getItem(LS_API) || "").trim();
+      API_URL = normalizeScriptUrl(localStorage.getItem(LS_API) || "");
       try { AUTH = JSON.parse(localStorage.getItem(LS_USER) || "null"); } catch { AUTH = null; }
 
       document.getElementById("setAccent").addEventListener("input", (e) => {
@@ -1268,18 +1439,19 @@
       document.getElementById("onboardingScreen").classList.remove("hidden");
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("floatingCartBtn").classList.add("hidden");
-      document.getElementById("inputApiUrl").value = API_URL || "";
+      document.getElementById("inputApiUrl").value = API_URL ? extractScriptId(API_URL) : "";
     }
 
     document.getElementById("onboardingForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const url = document.getElementById("inputApiUrl").value.trim();
+      const rawInput = document.getElementById("inputApiUrl").value.trim();
+      const url = normalizeScriptUrl(rawInput);
       const errEl = document.getElementById("onboardingError");
       const btn = document.getElementById("btnConnectApi");
       errEl.classList.add("hidden");
 
-      if (!url.startsWith("https://script.google.com/") || !url.includes("/exec")) {
-        errEl.textContent = "Format link tidak valid. Pastikan link berawalan https://script.google.com/ dan berakhiran /exec.";
+      if (!url) {
+        errEl.textContent = "Format tidak valid. Tempel Kode ID Deployment (AKfycb...) atau link lengkap https://script.google.com/macros/s/.../exec.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -1305,16 +1477,205 @@
       }
     });
 
-    function openChangeApiModal() {
-      if (confirm("Ingin mengganti link backend (/exec) ke toko lain?")) {
-        showOnboarding();
+    /* ==================== KUNCI AKTIVASI OWNER (KEAMANAN BACKEND) ==================== */
+    function openOwnerKeyModal() {
+      if (!AUTH || AUTH.role !== "Owner") return;
+      document.getElementById("okScriptId").value = extractScriptId(API_URL);
+      document.getElementById("okStoreLink").value = getStoreShareLink();
+      document.getElementById("okResetConfirm").value = "";
+      document.getElementById("ownerKeyModal").classList.remove("hidden");
+    }
+
+    function copyScriptId() {
+      const id = extractScriptId(API_URL);
+      if (!id) return toast("Kode ID belum tersedia.");
+      navigator.clipboard.writeText(id).then(() => toast("Kode Aktivasi (ID Script) disalin!"));
+    }
+
+    function executeOwnerBackendReset() {
+      const val = (document.getElementById("okResetConfirm").value || "").trim().toUpperCase();
+      if (val !== "GANTI") {
+        return toast("Ketik kata GANTI untuk konfirmasi reset backend.");
+      }
+      closeModal("ownerKeyModal");
+      if (POLL_TIMER) clearInterval(POLL_TIMER);
+      AUTH = null;
+      localStorage.removeItem(LS_USER);
+      localStorage.removeItem(LS_CACHE);
+      localStorage.removeItem(LS_API);
+      API_URL = "";
+      // Bersihkan parameter ?api= di address bar agar tidak auto-connect ulang
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch {}
+      showOnboarding();
+      toast("Koneksi backend diputus. Silakan tempel Kode ID toko baru.");
+    }
+
+    /* ==================== QR CODE LINK TOKO & POSTER QR ==================== */
+    async function refreshStoreQrCode() {
+      if (!API_URL) return;
+      const shareUrl = getStoreShareLink();
+      let dataUrl = "";
+      try {
+        if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
+          dataUrl = await window.QRCode.toDataURL(shareUrl, {
+            width: 520,
+            margin: 2,
+            color: { dark: "#0F172A", light: "#FFFFFF" },
+            errorCorrectionLevel: "M"
+          });
+        }
+      } catch {}
+
+      if (!dataUrl) {
+        dataUrl = `https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&data=${encodeURIComponent(shareUrl)}`;
+      }
+
+      STORE_QR_DATAURL = dataUrl;
+      const infoImg = document.getElementById("infoStoreQrImg");
+      const setImg = document.getElementById("settingsStoreQrImg");
+      if (infoImg) infoImg.src = dataUrl;
+      if (setImg) setImg.src = dataUrl;
+    }
+
+    function printStoreQrPoster() {
+      if (!STORE_QR_DATAURL) return toast("QR Code sedang disiapkan, coba sebentar lagi.");
+      const appName = CONFIG.app_name || "Asix Toko Sendiri";
+      const tagline = CONFIG.tagline || "Produk Segar & Pilihan Terbaik";
+      const alamat = CONFIG.alamat_toko || "";
+      const wa = CONFIG.wa_admin || "";
+      const accent = CONFIG.accent_color || "#F97316";
+      const logo = CONFIG.logo_url || "/logo-asix.png";
+
+      document.getElementById("printPosterArea").innerHTML = `
+        <div style="width:100%; max-width:460px; border:3px solid ${escAttr(accent)}; border-radius:28px; overflow:hidden; text-align:center; background:#FFFFFF; box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+          <div style="background:${escAttr(accent)}; color:#FFFFFF; padding:24px 20px;">
+            <img src="${escAttr(logo)}" style="width:68px; height:68px; object-fit:cover; border-radius:16px; background:#FFFFFF; padding:4px; margin:0 auto 10px; display:block;" />
+            <div style="font-size:24px; font-weight:800; line-height:1.2;">${esc(appName)}</div>
+            <div style="font-size:12px; opacity:0.95; margin-top:4px;">${esc(tagline)}</div>
+          </div>
+          <div style="padding:26px 24px 22px;">
+            <div style="font-size:15px; font-weight:800; color:#0F172A; margin-bottom:4px;">SCAN UNTUK LIHAT MENU & PESAN</div>
+            <div style="font-size:11px; color:#64748B; margin-bottom:16px;">Arahkan kamera HP ke QR Code di bawah ini</div>
+            <img src="${STORE_QR_DATAURL}" style="width:270px; height:270px; margin:0 auto; display:block; border:1px solid #E2E8F0; border-radius:18px; padding:8px; background:#FFFFFF;" />
+            ${alamat ? `<div style="font-size:12px; font-weight:600; color:#334155; margin-top:16px;">📍 ${esc(alamat)}</div>` : ""}
+            ${wa ? `<div style="font-size:12px; font-weight:700; color:#059669; margin-top:4px;">WA: ${esc(wa)}</div>` : ""}
+            <div style="font-size:10px; color:#94A3B8; margin-top:18px; padding-top:12px; border-top:1px dashed #CBD5E1;">Powered by Asix Studio</div>
+          </div>
+        </div>`;
+
+      document.body.classList.add("printing-poster");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-poster"), 500);
+    }
+
+    async function downloadStoreQrPoster() {
+      if (!STORE_QR_DATAURL) return toast("QR Code sedang disiapkan, coba sebentar lagi.");
+      toast("Menyiapkan file Poster QR...");
+      try {
+        const appName = CONFIG.app_name || "Asix Toko Sendiri";
+        const tagline = CONFIG.tagline || "Produk Segar & Pilihan Terbaik";
+        const alamat = CONFIG.alamat_toko || "";
+        const wa = CONFIG.wa_admin || "";
+        const accent = /^#[0-9A-Fa-f]{6}$/.test(CONFIG.accent_color || "") ? CONFIG.accent_color : "#F97316";
+
+        const W = 900, H = 1240;
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        // Latar putih bersih + frame warna tema
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, W, H);
+
+        // Header warna tema
+        ctx.fillStyle = accent;
+        ctx.fillRect(0, 0, W, 270);
+
+        // Hitung kontras teks header
+        const r = parseInt(accent.slice(1, 3), 16);
+        const g = parseInt(accent.slice(3, 5), 16);
+        const b = parseInt(accent.slice(5, 7), 16);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        ctx.fillStyle = lum > 0.62 ? "#0F172A" : "#FFFFFF";
+        ctx.textAlign = "center";
+
+        ctx.font = "800 50px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(appName.slice(0, 28), W / 2, 130);
+
+        ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
+        ctx.globalAlpha = 0.92;
+        ctx.fillText(tagline.slice(0, 48), W / 2, 185);
+        ctx.globalAlpha = 1;
+
+        // Judul instruksi
+        ctx.fillStyle = "#0F172A";
+        ctx.font = "800 32px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("SCAN UNTUK LIHAT MENU & PESAN", W / 2, 355);
+
+        ctx.fillStyle = "#64748B";
+        ctx.font = "500 22px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("Arahkan kamera HP ke QR Code di bawah ini", W / 2, 398);
+
+        // Gambar QR Code di tengah
+        const qrImg = await loadImageForCanvas(STORE_QR_DATAURL);
+        const qrSize = 520;
+        const qrX = (W - qrSize) / 2;
+        const qrY = 440;
+
+        ctx.strokeStyle = "#E2E8F0";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(qrX - 18, qrY - 18, qrSize + 36, qrSize + 36);
+        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+
+        // Info alamat & WA di bawah QR
+        let yCursor = 1045;
+        if (alamat) {
+          ctx.fillStyle = "#334155";
+          ctx.font = "600 23px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(alamat.slice(0, 56), W / 2, yCursor);
+          yCursor += 42;
+        }
+        if (wa) {
+          ctx.fillStyle = "#059669";
+          ctx.font = "700 24px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("WhatsApp: " + wa, W / 2, yCursor);
+        }
+
+        // Footer
+        ctx.fillStyle = "#94A3B8";
+        ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("Powered by Asix Studio", W / 2, H - 36);
+
+        const a = document.createElement("a");
+        const safeName = appName.replace(/[^a-zA-Z0-9]+/g, "_");
+        a.download = `Poster_QR_${safeName}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        toast("Poster QR berhasil diunduh!");
+      } catch (err) {
+        toast("Gagal membuat PNG, gunakan tombol Cetak Poster sebagai alternatif.");
       }
     }
 
+    function loadImageForCanvas(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    /* ==================== BOOT & DATA LOADING ==================== */
     async function bootApp() {
       document.getElementById("onboardingScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       renderSkeletonCatalog();
+      refreshStoreQrCode();
 
       // Muat cache instan agar tidak blank
       try {
@@ -1342,6 +1703,7 @@
         PRODUCTS = data.products || [];
         localStorage.setItem(LS_CACHE, JSON.stringify({ config: CONFIG, products: PRODUCTS }));
         applyBranding();
+        refreshStoreQrCode();
         renderNavigation();
         renderCatalogCategories();
         renderCatalogGrid();
@@ -1375,8 +1737,8 @@
 
     /* ==================== BRANDING, FAVICON & AUTO-KONTRAST ==================== */
     function applyBranding() {
-      const appName = CONFIG.app_name || "Asix Toko Roti";
-      const tagline = CONFIG.tagline || "Fresh Baked & Jajanan Rumahan";
+      const appName = CONFIG.app_name || "Asix Toko Sendiri";
+      const tagline = CONFIG.tagline || "Produk Segar & Pilihan Terbaik";
       const logo = CONFIG.logo_url || "/logo-asix.png";
       const theme = CONFIG.theme || "light";
       const accent = CONFIG.accent_color || "#F97316";
@@ -1453,13 +1815,14 @@
         rtBar.classList.add("hidden");
       }
 
-      // Auth Header Indicators
+      // Auth Header Indicators & Ikon Kunci Khusus Owner
       const sbRole = document.getElementById("sbRoleBadge");
       const hdrAuthIcon = document.getElementById("hdrAuthIcon");
       const hdrAuthText = document.getElementById("hdrAuthText");
       const sbAuthIcon = document.getElementById("sbAuthIcon");
       const sbAuthText = document.getElementById("sbAuthText");
       const btnSound = document.getElementById("btnSoundToggle");
+      const btnOwnerKey = document.getElementById("btnOwnerKeyHdr");
 
       if (AUTH) {
         sbRole.textContent = `${AUTH.role}: ${AUTH.nama}`;
@@ -1469,6 +1832,7 @@
         sbAuthText.textContent = `Keluar (${AUTH.username})`;
         btnSound.classList.remove("hidden");
         document.getElementById("iconSound").textContent = SOUND_ON ? "volume_up" : "volume_off";
+        btnOwnerKey.classList.toggle("hidden", AUTH.role !== "Owner");
       } else {
         sbRole.textContent = "Mode Pelanggan";
         hdrAuthIcon.textContent = "lock";
@@ -1476,6 +1840,7 @@
         sbAuthIcon.textContent = "lock";
         sbAuthText.textContent = "Login Kasir / Owner";
         btnSound.classList.add("hidden");
+        btnOwnerKey.classList.add("hidden");
       }
     }
 
@@ -1538,7 +1903,7 @@
     /* ==================== NAVIGASI DINAMIS ==================== */
     function getNavItems() {
       const items = [
-        { id: "katalog", label: "Katalog", icon: "bakery_dining" },
+        { id: "katalog", label: "Katalog", icon: "shopping_bag" },
         { id: "lacak", label: "Lacak", icon: "local_shipping" },
         { id: "info", label: "Info Toko", icon: "storefront" }
       ];
@@ -1596,6 +1961,7 @@
       renderNavigation();
       updateFloatingCart();
 
+      if (viewId === "info") refreshStoreQrCode();
       if (viewId === "pos") { renderPosCategories(); renderPosGrid(); renderPosCart(); }
       if (viewId === "orders") loadOrders(true);
       if (viewId === "shift") {
@@ -1608,7 +1974,7 @@
         if (!document.getElementById("repStart").value) setReportRange("month");
         else loadSalesReport();
       }
-      if (viewId === "settings") fillSettingsForm();
+      if (viewId === "settings") { fillSettingsForm(); refreshStoreQrCode(); }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1643,7 +2009,7 @@
         if (SELECTED_CAT === "Promo" && !isPromo) return false;
         if (SELECTED_CAT === "Terlaris" && p.status !== "Terlaris") return false;
         if (!["Semua", "Promo", "Terlaris"].includes(SELECTED_CAT) && p.kategori !== SELECTED_CAT) return false;
-        if (q && !(p.nama.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.varian.toLowerCase().includes(q))) return false;
+        if (q && !(p.nama.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.varian.toLowerCase().includes(q) || p.kategori.toLowerCase().includes(q))) return false;
         return true;
       });
 
@@ -1667,7 +2033,7 @@
             <div class="relative aspect-square bg-slate-100 dark:bg-slate-800 overflow-hidden">
               ${p.url_gambar
                 ? `<img src="${escAttr(p.url_gambar)}" loading="lazy" onclick="openLightbox('${escAttr(p.url_gambar)}','${escAttr(p.nama)}')" class="w-full h-full object-cover cursor-zoom-in" />`
-                : `<div class="w-full h-full flex items-center justify-center opacity-30"><span class="material-symbols-rounded text-5xl">bakery_dining</span></div>`}
+                : `<div class="w-full h-full flex items-center justify-center opacity-30"><span class="material-symbols-rounded text-5xl">shopping_bag</span></div>`}
               <div class="absolute top-2 left-2 flex flex-col gap-1">
                 ${isHabis ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900/90 text-white">Habis</span>` : ""}
                 ${!isHabis && isPromo ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">Promo -${discPct}%</span>` : ""}
@@ -1767,7 +2133,7 @@
             </div>
           </div>
           <input type="text" value="${escAttr(c.catatan)}" oninput="CART[${idx}].catatan=this.value"
-                 placeholder="Catatan khusus (misal: tolong dipotongkan / jangan pedas)"
+                 placeholder="Catatan khusus (misal: level pedas / kurang gula / dipisah)"
                  class="w-full px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-[11px] focus:outline-none" />
         </div>`).join("");
       updateCheckoutSummary();
@@ -1865,7 +2231,7 @@
     }
 
     function buildOrderWaText(o, forCustomerToStore) {
-      const appName = CONFIG.app_name || "Asix Toko Roti";
+      const appName = CONFIG.app_name || "Asix Toko Sendiri";
       let lines = [
         `*${appName}*`,
         `No. Antrean: *${o.no_antrean}*`,
@@ -2364,7 +2730,7 @@
     function buildReceiptHTML(o) {
       return `
         <div style="text-align:center; margin-bottom:8px;">
-          <div style="font-weight:bold; font-size:14px;">${esc(CONFIG.app_name || "Asix Toko Roti")}</div>
+          <div style="font-weight:bold; font-size:14px;">${esc(CONFIG.app_name || "Asix Toko Sendiri")}</div>
           <div style="font-size:10px;">${esc(CONFIG.alamat_toko || "")}</div>
           <div style="font-size:10px;">WA: ${esc(CONFIG.wa_admin || "")}</div>
         </div>
@@ -2396,7 +2762,7 @@
           ${o.kembalian > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Kembali</span><span>${rp(o.kembalian)}</span></div>` : ""}
         </div>
         <div style="text-align:center; margin-top:10px; font-size:10px;">
-          Terima kasih sudah berbelanja!<br/>Semoga suka dengan rotinya 🍞
+          Terima kasih sudah berbelanja!<br/>Ditunggu pesanan berikutnya 🙏
         </div>`;
     }
 
@@ -2858,8 +3224,8 @@
     }
 
     function copyShareStoreLink() {
-      const link = `${window.location.origin}${window.location.pathname}?api=${encodeURIComponent(API_URL)}`;
-      navigator.clipboard.writeText(link).then(() => toast("Link toko klien disalin!"));
+      const link = getStoreShareLink();
+      navigator.clipboard.writeText(link).then(() => toast("Link toko berhasil disalin!"));
     }
 
     /* ==================== KOMPRESI GAMBAR & UTILITAS ==================== */
@@ -2904,7 +3270,7 @@
     function chatAdminWA() {
       const wa = (CONFIG.wa_admin || "").replace(/[^0-9]/g, "");
       if (!wa) return toast("Nomor WA Admin belum diatur.");
-      window.open(`https://wa.me/${wa}?text=${encodeURIComponent("Halo " + (CONFIG.app_name || "Admin") + ", saya ingin bertanya tentang menu roti.")}`, "_blank");
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent("Halo " + (CONFIG.app_name || "Admin") + ", saya ingin bertanya tentang produk di toko.")}`, "_blank");
     }
 
     function openLightbox(src, caption) {
